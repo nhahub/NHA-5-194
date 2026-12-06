@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-proxy-config
+data:
+  nginx.conf: |
+    events {
+      worker_connections 1024;
+    }
+
+    http {
+        upstream frontend {
+            server frontend:3000;
+        }
+
+        upstream user_service {
+            server user-service:3001;
+        }
+
+        upstream product_service {
+            server product-service:3002;
+        }
+
+        upstream cart_service {
+            server cart-service:3003;
+        }
+
+        upstream order_service {
+            server order-service:3004;
+        }
+
+        server {
+            listen 80;
+
+            location / {
+                proxy_pass http://frontend;
+            }
+
+            location /api/auth/ {
+                proxy_pass http://user_service;
+            }
+
+            location /api/auth {
+                proxy_pass http://user_service;
+            }
+
+            location /api/users/ {
+                proxy_pass http://user_service;
+            }
+
+            location /api/users {
+                proxy_pass http://user_service;
+            }
+
+            location /api/products {
+                proxy_pass http://product_service;
+            }
+
+            location /api/categories {
+                proxy_pass http://product_service;
+            }
+
+            location /api/cart/ {
+                proxy_pass http://cart_service;
+            }
+
+            location /api/cart {
+                proxy_pass http://cart_service;
+            }
+
+            location /api/orders/ {
+                proxy_pass http://order_service;
+            }
+
+            location /api/orders {
+                proxy_pass http://order_service;
+            }
+
+            location /api/payments/ {
+                proxy_pass http://order_service;
+            }
+
+            location /api/payments {
+                proxy_pass http://order_service;
+            }
+        }
+
+    }

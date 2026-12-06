@@ -1,0 +1,72 @@
+services:
+  mongodb:
+    container_name: !reset null
+    ports: !reset []
+    restart: "no"
+
+  user-service:
+    container_name: !reset null
+    build: !reset null
+    ports: !reset []
+    image: adaptiveops/user-service:${IMAGE_TAG:?IMAGE_TAG is required}
+    pull_policy: never
+    restart: "no"
+
+  product-service:
+    container_name: !reset null
+    build: !reset null
+    ports: !reset []
+    image: adaptiveops/product-service:${IMAGE_TAG:?IMAGE_TAG is required}
+    pull_policy: never
+    restart: "no"
+
+  cart-service:
+    container_name: !reset null
+    build: !reset null
+    ports: !reset []
+    image: adaptiveops/cart-service:${IMAGE_TAG:?IMAGE_TAG is required}
+    pull_policy: never
+    restart: "no"
+
+  order-service:
+    container_name: !reset null
+    build: !reset null
+    ports: !reset []
+    image: adaptiveops/order-service:${IMAGE_TAG:?IMAGE_TAG is required}
+    pull_policy: never
+    restart: "no"
+
+  frontend:
+    container_name: !reset null
+    build: !reset null
+    ports: !reset []
+    image: adaptiveops/frontend:${IMAGE_TAG:?IMAGE_TAG is required}
+    pull_policy: never
+    restart: "no"
+
+  ci-gateway:
+    image: nginx:alpine
+    restart: "no"
+    ports:
+      - "127.0.0.1:18082:80"
+    volumes:
+      - ./ci/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - frontend-network
+    depends_on:
+      - frontend
+      - user-service
+      - product-service
+      - cart-service
+      - order-service
+
+networks:
+  backend-network:
+    name: ${COMPOSE_PROJECT_NAME}_backend-network
+
+  frontend-network:
+    name: ${COMPOSE_PROJECT_NAME}_frontend-network
+
+volumes:
+  mongodb_data:
+    name: ${COMPOSE_PROJECT_NAME}_mongodb_data

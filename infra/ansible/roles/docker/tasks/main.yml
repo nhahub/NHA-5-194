@@ -1,0 +1,24 @@
+---
+- name: Check if Docker is already installed
+  ansible.builtin.command: which docker
+  register: docker_check
+  changed_when: false
+  failed_when: false
+
+- name: Install Docker from Ubuntu repos (only if not installed)
+  ansible.builtin.apt:
+    name: [docker.io, docker-compose-v2]
+    state: present
+  when: docker_check.rc != 0
+
+- name: Make sure Docker is running and enabled
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true
+
+- name: Add the user to the docker group (no sudo needed for docker)
+  ansible.builtin.user:
+    name: "{{ ansible_user }}"
+    groups: docker
+    append: true

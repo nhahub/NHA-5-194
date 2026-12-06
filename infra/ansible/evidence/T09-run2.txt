@@ -1,0 +1,55 @@
+
+PLAY [Prepare AdaptiveOps hosts] ***********************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [localhost]
+
+TASK [common : Update apt cache and install base packages] *********************
+ok: [localhost]
+
+TASK [common : Clone the project repository] ***********************************
+ok: [localhost]
+
+TASK [docker : Check if Docker is already installed] ***************************
+ok: [localhost]
+
+TASK [docker : Install Docker from Ubuntu repos (only if not installed)] *******
+skipping: [localhost]
+
+TASK [docker : Make sure Docker is running and enabled] ************************
+ok: [localhost]
+
+TASK [docker : Add the user to the docker group (no sudo needed for docker)] ***
+ok: [localhost]
+
+TASK [k8s_tools : Install kubectl (pinned version)] ****************************
+ok: [localhost]
+
+TASK [k8s_tools : Install kind (pinned version)] *******************************
+ok: [localhost]
+
+TASK [k8s_tools : Download Helm archive (pinned version)] **********************
+ok: [localhost]
+
+TASK [k8s_tools : Extract Helm binary] *****************************************
+skipping: [localhost]
+
+TASK [k8s_tools : Check installed versions] ************************************
+ok: [localhost] => (item=docker --version)
+ok: [localhost] => (item=kubectl version --client)
+ok: [localhost] => (item=kind version)
+ok: [localhost] => (item=helm version --short)
+
+TASK [k8s_tools : Show versions] ***********************************************
+ok: [localhost] => {
+    "msg": [
+        "Docker version 29.7.2, build a7dcaa6",
+        "Client Version: v1.31.4\nKustomize Version: v5.4.2",
+        "kind v0.24.0 go1.22.6 linux/amd64",
+        "v3.16.3+gcfd0749"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=11   changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0   
+

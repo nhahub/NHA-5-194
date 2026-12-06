@@ -1,0 +1,2 @@
+[k8s_hosts]
+localhost ansible_connection=local ansible_user=YOUR_USER

@@ -1,0 +1,84 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: adaptiveops-jenkins-deployer
+  namespace: default
+rules:
+  - apiGroups:
+      - apps
+    resources:
+      - deployments
+    resourceNames:
+      - user-service
+      - product-service
+      - cart-service
+      - order-service
+      - frontend
+    verbs:
+      - patch
+
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: adaptiveops-jenkins-deployer
+  namespace: default
+subjects:
+  - kind: ServiceAccount
+    name: adaptiveops-jenkins
+    namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: adaptiveops-jenkins-deployer
+
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: adaptiveops-jenkins-traefik-access
+  namespace: traefik
+rules:
+  - apiGroups:
+      - ""
+    resources:
+      - services
+    resourceNames:
+      - traefik
+    verbs:
+      - get
+
+  - apiGroups:
+      - ""
+    resources:
+      - pods
+    verbs:
+      - get
+      - list
+      - watch
+
+  - apiGroups:
+      - ""
+    resources:
+      - pods/portforward
+    verbs:
+      - get
+      - create
+
+---
+
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: adaptiveops-jenkins-traefik-access
+  namespace: traefik
+subjects:
+  - kind: ServiceAccount
+    name: adaptiveops-jenkins
+    namespace: default
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: adaptiveops-jenkins-traefik-access

@@ -1,0 +1,14 @@
+---
+- name: Update apt cache and install base packages
+  ansible.builtin.apt:
+    name: [curl, git, ca-certificates, gnupg, apt-transport-https]
+    state: present
+    update_cache: true
+
+- name: Clone the project repository
+  become: false
+  ansible.builtin.git:
+    repo: "{{ repo_url }}"
+    dest: "{{ repo_dest }}"
+    version: main
+    update: true

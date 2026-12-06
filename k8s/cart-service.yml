@@ -1,0 +1,61 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: cart-service
+  name: cart-service
+spec:
+  ports:
+  - port: 3003
+    protocol: TCP
+    targetPort: 3003
+  selector:
+    app: cart-service
+status:
+  loadBalancer: {}
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: cart-service
+  name: cart-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cart-service
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: cart-service
+    spec:
+      containers:
+      - image: abdelrhman11/adaptiveops-automated-e-commerce-cart-service:v0
+        name: cart-service
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3003
+          periodSeconds: 10
+          failureThreshold: 3
+          initialDelaySeconds: 5
+        ports:
+        - containerPort: 3003
+        env:
+        - name: PORT
+          value: "3003"
+        - name: MONGODB_URI
+          value: "mongodb://mongodb:27017/ecommerce_carts"
+        - name: PRODUCT_SERVICE_URL
+          value: "http://product-service:3002"
+        resources: 
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+status: {}

@@ -1,0 +1,8 @@
+---
+- name: Prepare AdaptiveOps hosts
+  hosts: k8s_hosts
+  become: true
+  roles:
+    - common
+    - docker
+    - k8s_tools

@@ -1,0 +1,117 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: ecommerce-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  user-service:
+    build: ./backend/user-service
+    container_name: user-service
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      PORT: 3001
+      MONGODB_URI: mongodb://mongodb:27017/ecommerce_users
+    networks:
+      - frontend-network
+      - backend-network
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  product-service:
+    build: ./backend/product-service
+    container_name: product-service
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    environment:
+      PORT: 3002
+      MONGODB_URI: mongodb://mongodb:27017/ecommerce_products
+    networks:
+      - frontend-network
+      - backend-network
+    depends_on:
+      mongodb:
+        condition: service_healthy
+
+  cart-service:
+    build: ./backend/cart-service
+    container_name: cart-service
+    restart: unless-stopped
+    ports:
+      - "3003:3003"
+    environment:
+      PORT: 3003
+      MONGODB_URI: mongodb://mongodb:27017/ecommerce_carts
+      PRODUCT_SERVICE_URL: http://product-service:3002
+    networks:
+      - frontend-network
+      - backend-network
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      product-service:
+        condition: service_started
+
+  order-service:
+    build: ./backend/order-service
+    container_name: order-service
+    restart: unless-stopped
+    ports:
+      - "3004:3004"
+    environment:
+      PORT: 3004
+      MONGODB_URI: mongodb://mongodb:27017/ecommerce_orders
+      CART_SERVICE_URL: http://cart-service:3003
+      PRODUCT_SERVICE_URL: http://product-service:3002
+      USER_SERVICE_URL: http://user-service:3001
+    networks:
+      - frontend-network
+      - backend-network
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      cart-service:
+        condition: service_started
+      product-service:
+        condition: service_started
+      user-service:
+        condition: service_started
+
+  frontend:
+    build: ./frontend
+    container_name: ecommerce-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    networks:
+      - frontend-network
+    depends_on:
+      - user-service
+      - product-service
+      - cart-service
+      - order-service
+networks:
+
+  frontend-network:
+    driver: bridge
+
+  backend-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:

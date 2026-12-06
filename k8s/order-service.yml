@@ -1,0 +1,65 @@
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: order-service
+  name: order-service
+spec:
+  ports:
+  - port: 3004
+    protocol: TCP
+    targetPort: 3004
+  selector:
+    app: order-service
+status:
+  loadBalancer: {}
+---
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: order-service
+  name: order-service
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: order-service
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: order-service
+    spec:
+      containers:
+      - image: abdelrhman11/adaptiveops-automated-e-commerce-order-service:v0
+        name: order-service
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 3004
+          periodSeconds: 10
+          failureThreshold: 3
+          initialDelaySeconds: 5
+        ports:
+        - containerPort: 3004
+        env:
+        - name: PORT
+          value: "3004"
+        - name: MONGODB_URI
+          value: "mongodb://mongodb:27017/ecommerce_orders"
+        - name: PRODUCT_SERVICE_URL
+          value: "http://product-service:3002"
+        - name: CART_SERVICE_URL
+          value: "http://cart-service:3003"
+        - name: USER_SERVICE_URL
+          value: "http://user-service:3001"
+        resources: 
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+status: {}
